@@ -23,4 +23,19 @@ Este documento detalla cómo se utilizó asistencia de IA durante el desarrollo 
 ---
 
 ## Parte de Nazareth Colmenarez (`20-10017`)
-*(Se integrará al fusionar sus módulos en la entrega final).*
+### Herramienta utilizada
+- ChatGPT de OpenAI como herramienta de apoyo para la  explicación y revisión del código en SWI-Prolog.
+### Actividades asistidas y verificación
+
+1. **Implementación de `validacion.pl`:**
+   - Se analizó el uso de la negación por fallo (`\+`), asegurando que las variables estuvieran instanciadas antes de realizar las comprobaciones.
+   - Se verificó que `mitakihara.pl` y `olimpo.pl` no presentaran errores y que `invalido_validacion.pl` produjera los nueve errores esperados.
+
+2. **Implementación del evaluador de consultas (`consultas.pl`):**
+   - Se revisó el uso de `=../2` y `call/3` para interpretar las comparaciones.
+
+3. **Implementación de la gramática DCG:**
+   - Se verificó el reconocimiento de consultas con mayúsculas, espacios adicionales, tildes y condiciones compuestas mediante `leer_consulta/2`.
+
+4. **Pruebas automatizadas y documentación:**
+   - Se realizaron verificaciones incrementales durante el desarrollo y se contrastaron los resultados con los ejemplos y pruebas públicas del proyecto.

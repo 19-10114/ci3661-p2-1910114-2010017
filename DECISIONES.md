@@ -68,4 +68,137 @@ Se eligió la **Opción A** (estilo `amplitud/4` de la Clase 9) con un corte roj
 
 ---
 
-*(Las ADRs de `errores_mazo/1` y `leer_consulta/2` — DCG serán redactadas por Nazareth Colmenarez `20-10017` e integradas en el cierre del proyecto).*
+## ADR-03: Recolección de errores y uso de la negación en Prolog
+
+- **Autora:** Nazareth Colmenarez (`20-10017`)
+- **Módulo:** `validacion.pl` (`error_mazo/1`, `errores_mazo/1`, `mazo_valido/0`)
+
+### Contexto
+
+Un mazo puede presentar varios errores al mismo tiempo. Por ejemplo, una carta puede tener un nivel inválido mientras otra tiene una cantidad incorrecta de copias.
+
+El programa debe detectar todos los errores, eliminar los repetidos y devolver una lista vacía cuando el mazo sea válido.
+
+También es necesario utilizar correctamente la negación por fallo para comprobar si una carta pertenece al catálogo.
+
+### Opciones reales consideradas
+
+1. **Opción A (`findall/3` y `sort/2`):**
+   - Definir una regla para cada tipo de error.
+   - Recoger todas las soluciones mediante `findall/3`.
+   - Ordenar los resultados y eliminar duplicados mediante `sort/2`.
+
+2. **Opción B (`setof/3`):**
+   - Permite obtener directamente una lista ordenada sin duplicados.
+   - Cuando no existen soluciones, el predicado falla y requiere un tratamiento adicional para devolver una lista vacía.
+
+3. **Opción C (Validación secuencial):**
+   - Comprobar cada restricción y detenerse al encontrar un error.
+   - Esta alternativa dificulta informar todos los problemas del mazo en una sola consulta.
+
+### Decisión
+
+Se eligió la opción A. Cada cláusula de `error_mazo/1` representa un tipo de error diferente. Mediante el mecanismo de backtracking de Prolog se obtienen las distintas soluciones.
+
+El predicado `errores_mazo/1` utiliza `findall(E, error_mazo(E), Es0)` para reunir todos los errores y posteriormente aplica `sort(Es0, Es)` para ordenarlos y eliminar duplicados.
+
+El predicado `mazo_valido/0` comprueba que la lista de errores esté vacía mediante `errores_mazo([])`.
+
+Para detectar cartas desconocidas, primero se obtiene el nombre de una carta mediante `en_mazo(N, _)` o `en_mano(N)` y posteriormente se verifica `\+ en_catalogo(N)`.
+
+Si se aplicara la negación con la variable N libre, Prolog comprobaría si existe alguna carta en el catálogo. Si encuentra una, la negación falla, impidiendo identificar correctamente las cartas desconocidas.
+
+Por esta razón, las variables necesarias para estas comprobaciones deben estar instanciadas antes de aplicar la negación.
+
+### Consecuencias
+
+- **Positivas:**
+  - Se detectan varios errores en una misma consulta.
+  - Los resultados quedan ordenados y sin duplicados.
+  - Un mazo válido produce una lista vacía.
+  - Se pueden agregar nuevas reglas sin modificar el mecanismo de recolección.
+
+- **Negativas / Compensaciones:**
+  - `findall/3` almacena todas las soluciones antes de ordenarlas.
+  - `sort/2` requiere un procesamiento adicional.
+  - El orden de las operaciones que utilizan negación debe respetarse para evitar resultados incorrectos.
+
+### Verificación
+
+Se comprobó que `mitakihara.pl` y `olimpo.pl` producen una lista vacía de errores. Con `invalido_validacion.pl` se detectaron los nueve errores esperados.
+
+---
+
+## ADR-04: Precedencia de operadores en la gramática DCG
+
+- **Autora:** Nazareth Colmenarez (`20-10017`)
+- **Módulo:** `consultas.pl` (`leer_consulta/2`, `cond_o//1`, `cond_y//1`, `cond_no//1`, `cond_simple//1`)
+
+### Contexto
+
+El proyecto requiere reconocer consultas escritas en español y convertirlas en términos de Prolog.
+
+Una dificultad aparece cuando una consulta contiene varios operadores lógicos. Por ejemplo:
+
+`cartas con nivel 1 o nivel 2 y atributo luz`
+
+La consulta debe interpretarse como:
+
+`cartas(nivel = 1 o (nivel = 2 y atributo = luz))`
+
+Esto requiere respetar la prioridad de los operadores, donde `no` tiene mayor prioridad que `y`, y `y` tiene mayor prioridad que `o`.
+
+### Opciones reales consideradas
+
+1. **Opción A (Gramática dividida en niveles de precedencia):**
+   - Crear reglas independientes para cada operador lógico.
+   - Organizar las llamadas según su prioridad.
+   - Utilizar recursión por la derecha.
+
+2. **Opción B (Una sola regla para todos los operadores):**
+   - Permite escribir una gramática más corta.
+   - Puede generar interpretaciones ambiguas y dificultar el control de la precedencia.
+
+3. **Opción C (Recursión por la izquierda):**
+   - Permite expresar algunas construcciones de manera natural.
+   - Puede provocar recursión infinita en una DCG convencional de Prolog antes de consumir la entrada.
+
+### Decisión
+
+Se eligió la opción A y se dividió la gramática en cuatro niveles:
+
+- `cond_o//1` reconoce las disyunciones.
+- `cond_y//1` reconoce las conjunciones.
+- `cond_no//1` reconoce las negaciones.
+- `cond_simple//1` reconoce las comparaciones entre características y valores.
+
+Cada nivel llama al siguiente para reconocer las condiciones de mayor prioridad. De esta manera, las conjunciones se agrupan antes que las disyunciones y la negación se aplica a la condición correspondiente.
+
+Se utilizó recursión por la derecha para mantener la asociatividad definida por los operadores del proyecto.
+
+La recursión por la izquierda ocurre cuando una regla comienza llamándose a sí misma antes de consumir algún elemento de la entrada. Como Prolog ejecuta los objetivos de izquierda a derecha, esta situación puede generar llamadas recursivas indefinidas.
+
+En la implementación realizada, las llamadas recursivas consumen previamente una parte de la entrada. Por ejemplo, la regla de negación consume la palabra `no` antes de volver a reconocer otra negación.
+
+Además, el texto se convierte a minúsculas y se divide en palabras antes de aplicar la gramática. Esto permite manejar espacios adicionales, números y las variantes `cuántas` y `cuantas`.
+
+### Consecuencias
+
+- **Positivas:**
+  - Se respeta la precedencia de los operadores.
+  - Se evita la recursión infinita causada por recursión izquierda.
+  - Las condiciones reconocidas pueden reutilizarse directamente en `cartas/2`.
+  - Cada nivel de la gramática puede probarse de manera independiente.
+
+- **Negativas / Compensaciones:**
+  - La gramática requiere más reglas.
+  - Incorporar operadores con otras prioridades puede requerir nuevos niveles.
+  - El reconocimiento puede explorar alternativas mediante backtracking.
+
+### Verificación
+
+Se realizaron pruebas con consultas simples y compuestas, negaciones, precedencia de operadores, espacios adicionales, mayúsculas y palabras con tilde.
+
+También se comprobó el rechazo de consultas con estructuras no reconocidas y características inexistentes.
+
+---s
