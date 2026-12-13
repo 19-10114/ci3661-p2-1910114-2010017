@@ -77,3 +77,47 @@ solo_digitos(Palabra) :-
 % Reconoce un digito decimal.
 es_digito(C) :-
     char_type(C, digit).
+
+% Gramatica DCG para condiciones en espanol.
+% El operador o tiene la menor prioridad.
+cond_o(C1 o C2) -->
+    cond_y(C1),
+    [o],
+    cond_o(C2).
+cond_o(C) -->
+    cond_y(C).
+
+% El operador y tiene prioridad sobre o.
+cond_y(C1 y C2) -->
+    cond_no(C1),
+    [y],
+    cond_y(C2).
+cond_y(C) -->
+    cond_no(C).
+
+% La negacion tiene la mayor prioridad.
+cond_no(no C) -->
+    [no],
+    cond_no(C).
+cond_no(C) -->
+    cond_simple(C).
+
+% Comparaciones de mayor que, menor que e igualdad.
+cond_simple(Car > Valor) -->
+    nombre_caracteristica(Car),
+    [mayor, que, Valor],
+    {number(Valor)}.
+
+cond_simple(Car < Valor) -->
+    nombre_caracteristica(Car),
+    [menor, que, Valor],
+    {number(Valor)}.
+
+cond_simple(Car = Valor) -->
+    nombre_caracteristica(Car),
+    [Valor].
+
+% Caracteristicas reconocidas por la gramatica.
+nombre_caracteristica(nivel) --> [nivel].
+nombre_caracteristica(atributo) --> [atributo].
+nombre_caracteristica(poder) --> [poder].
