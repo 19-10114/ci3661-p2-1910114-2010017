@@ -42,3 +42,12 @@ cumple(Cond, Mostro) :-
     Cond =.. [Op, Car, Valor],
     caracteristica(Car, Mostro, Real),
     comparar(Op, Real, Valor).
+
+% Obtiene los nombres de los mostros que cumplen una condicion.
+% La lista resultante queda ordenada y sin duplicados.
+cartas(Cond, L) :-
+    findall(N,
+            (mostro(N, Niv, Atr, Pod),
+             cumple(Cond, mostro(N, Niv, Atr, Pod))),
+            L0),
+    sort(L0, L).
