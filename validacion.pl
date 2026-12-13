@@ -58,3 +58,12 @@ error_mazo(desconocida(N)) :-
 error_mazo(mano_no_mostro(N)) :-
     en_mano(N),
     conjuro(N).
+
+% Obtiene todos los errores del mazo, ordenados y sin duplicados.
+errores_mazo(Es) :-
+    findall(E, error_mazo(E), Es0),
+    sort(Es0, Es).
+
+% Un mazo es valido cuando su lista de errores esta vacia.
+mazo_valido :-
+    errores_mazo([]).
