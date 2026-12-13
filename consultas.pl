@@ -51,3 +51,29 @@ cartas(Cond, L) :-
              cumple(Cond, mostro(N, Niv, Atr, Pod))),
             L0),
     sort(L0, L).
+
+% Tokenizacion y normalizacion de consultas en espanol.
+% Convierte el texto a minusculas y separa las palabras.
+tokenizar(Texto, Tokens) :-
+    string_lower(Texto, Minusculas),
+    split_string(Minusculas, " \t\n\r", " \t\n\r", Palabras),
+    maplist(normalizar_token, Palabras, Tokens).
+
+% Convierte cada palabra en un numero o un atomo.
+normalizar_token(Palabra, Token) :-
+    ( Palabra = "cuántas" ->
+        Token = cuantas
+    ; solo_digitos(Palabra) ->
+        number_string(Token, Palabra)
+    ; atom_string(Token, Palabra)
+    ).
+
+% Comprueba que la palabra contiene unicamente digitos.
+solo_digitos(Palabra) :-
+    string_chars(Palabra, Caracteres),
+    Caracteres = [_|_],
+    maplist(es_digito, Caracteres).
+
+% Reconoce un digito decimal.
+es_digito(C) :-
+    char_type(C, digit).
