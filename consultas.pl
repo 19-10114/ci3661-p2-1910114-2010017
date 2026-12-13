@@ -121,3 +121,32 @@ cond_simple(Car = Valor) -->
 nombre_caracteristica(nivel) --> [nivel].
 nombre_caracteristica(atributo) --> [atributo].
 nombre_caracteristica(poder) --> [poder].
+
+% Gramatica para consultas completas en espanol.
+
+% Consulta de ternas.
+consulta(ternas(X)) -->
+    [ternas, con, X].
+
+% Consulta de puentes entre dos mostros.
+consulta(puentes(X, Y)) -->
+    [puentes, de, X, a, Y].
+
+% Consulta de cadenas entre dos mostros.
+consulta(cadena(X, Y)) -->
+    [cadena, de, X, a, Y].
+
+% Consulta de cartas que cumplen una condicion.
+consulta(cartas(C)) -->
+    [cartas, con],
+    cond_o(C).
+
+% Consulta de cantidad de cartas.
+consulta(cuantas(C)) -->
+    [cuantas, cartas, con],
+    cond_o(C).
+
+% Convierte el texto en tokens y reconoce la consulta.
+leer_consulta(Texto, Consulta) :-
+    tokenizar(Texto, Tokens),
+    phrase(consulta(Consulta), Tokens).
