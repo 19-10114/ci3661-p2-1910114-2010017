@@ -19,3 +19,14 @@ mismo_num(X, Y, 0) :- X =\= Y.
 
 mismo_atomo(X, Y, 1) :- X == Y.
 mismo_atomo(X, Y, 0) :- X \== Y.
+
+% terna(?M, ?P, ?B)
+% Jugada válida de Mundo Chiquito: M está en la mano, P (puente) y B
+% (buscado) están en el mazo, M es compatible con P y P con B.
+% B puede coincidir con M solo si esa carta también tiene copias en el mazo.
+terna(M, P, B) :-
+    en_mano(M),
+    en_mazo(P, _),
+    compatibles(M, P),
+    en_mazo(B, _),
+    compatibles(P, B).
