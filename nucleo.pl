@@ -30,3 +30,18 @@ terna(M, P, B) :-
     compatibles(M, P),
     en_mazo(B, _),
     compatibles(P, B).
+
+% mundo_chiquito/0
+% Imprime todas las ternas válidas, una por línea, sin repetidos y en
+% orden lexicográfico.
+mundo_chiquito :-
+    findall(M-P-B, terna(M, P, B), Ts0),
+    sort(Ts0, Ts),
+    forall(member(M-P-B, Ts), format('~w ~w ~w~n', [M, P, B])).
+
+% puentes(+M, +B, -Ps)
+% Ps es la lista ordenada y sin repetidos de los mostros del mazo que
+% sirven de puente entre M y B (vacía si no hay).
+puentes(M, B, Ps) :-
+    findall(P, (en_mazo(P, _), compatibles(M, P), compatibles(P, B)), Ps0),
+    sort(Ps0, Ps).
