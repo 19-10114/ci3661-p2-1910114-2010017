@@ -1,0 +1,44 @@
+:- encoding(utf8).
+
+% Proyecto 2 - Mundo Chiquito
+% Autora: Nazareth Colmenarez (20-10017)
+% Modulo de consultas.
+
+% Obtiene el valor de una caracteristica del mostro.
+caracteristica(nivel, mostro(_, N, _, _), N).
+caracteristica(atributo, mostro(_, _, A, _), A).
+caracteristica(poder, mostro(_, _, _, P), P).
+
+% Operadores que permiten comparar valores de cualquier tipo.
+comparar(=, A, B) :-
+    A = B.
+
+comparar(\=, A, B) :-
+    A \= B.
+
+% Las comparaciones de orden requieren valores numericos.
+comparar(Op, A, B) :-
+    member(Op, [<, >, =<, >=]),
+    number(A),
+    number(B),
+    call(Op, A, B).
+
+% Negacion de una condicion.
+cumple(no C, Mostro) :-
+    \+ cumple(C, Mostro).
+
+% Ambas condiciones deben cumplirse.
+cumple(C1 y C2, Mostro) :-
+    cumple(C1, Mostro),
+    cumple(C2, Mostro).
+
+% Al menos una de las condiciones debe cumplirse.
+cumple(C1 o C2, Mostro) :-
+    (cumple(C1, Mostro) ; cumple(C2, Mostro)).
+
+% Evaluacion de una condicion simple.
+cumple(Cond, Mostro) :-
+    compound(Cond),
+    Cond =.. [Op, Car, Valor],
+    caracteristica(Car, Mostro, Real),
+    comparar(Op, Real, Valor).
