@@ -14,10 +14,14 @@ compatibles(A, B) :-
     mismo_num(PA, PB, CP),
     1 =:= CN + CA + CP.
 
-mismo_num(X, Y, 1) :- X =:= Y.
+mismo_num(X, Y, 1) :-
+    X =:= Y,
+    !. % Corte verde: caso mutuamente excluyente con X =\= Y; evita choicepoints innecesarios.
 mismo_num(X, Y, 0) :- X =\= Y.
 
-mismo_atomo(X, Y, 1) :- X == Y.
+mismo_atomo(X, Y, 1) :-
+    X == Y,
+    !. % Corte verde: caso mutuamente excluyente con X \== Y; evita choicepoints innecesarios.
 mismo_atomo(X, Y, 0) :- X \== Y.
 
 % terna(?M, ?P, ?B)
