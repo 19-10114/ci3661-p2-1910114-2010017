@@ -1,0 +1,38 @@
+:- encoding(utf8).
+
+% Proyecto 2 - Mundo Chiquito
+% Autora: Nazareth Colmenarez (20-10017)
+% Modulo de validacion de mazos.
+
+% Cartas que pertenecen al catalogo.
+en_catalogo(N) :-
+    mostro(N, _, _, _).
+
+en_catalogo(N) :-
+    conjuro(N).
+
+% Atributos permitidos para un mostro.
+atributo_valido(A) :-
+    member(A, [agua, fuego, viento, tierra, luz, oscuridad, divino]).
+
+% El nombre aparece mas de una vez en el catalogo.
+error_mazo(duplicada(N)) :-
+    setof(Nombre, en_catalogo(Nombre), Nombres),
+    member(N, Nombres),
+    aggregate_all(count, en_catalogo(N), Cantidad),
+    Cantidad > 1.
+
+% El nivel debe ser un entero entre 1 y 12.
+error_mazo(nivel_invalido(N, V)) :-
+    mostro(N, V, _, _),
+    \+ (integer(V), V >= 1, V =< 12).
+
+% El poder debe ser no negativo y multiplo de 50.
+error_mazo(poder_invalido(N, V)) :-
+    mostro(N, _, _, V),
+    \+ (integer(V), V >= 0, V mod 50 =:= 0).
+
+% El atributo debe pertenecer a la lista permitida.
+error_mazo(atributo_invalido(N, V)) :-
+    mostro(N, _, V, _),
+    \+ atributo_valido(V).
