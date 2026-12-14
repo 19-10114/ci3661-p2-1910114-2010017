@@ -15,5 +15,5 @@
 :- op(950, xfy, y).
 :- op(960, xfy, o).
 
-% Carga de submódulos de Stefano (validacion y consultas se añaden al integrar).
-:- ensure_loaded([nucleo, busqueda, archivo]).
+% Carga de submódulos del proyecto.
+:- ensure_loaded([nucleo, busqueda, archivo, validacion, consultas]).

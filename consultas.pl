@@ -149,4 +149,5 @@ consulta(cuantas(C)) -->
 % Convierte el texto en tokens y reconoce la consulta.
 leer_consulta(Texto, Consulta) :-
     tokenizar(Texto, Tokens),
-    phrase(consulta(Consulta), Tokens).
+    phrase(consulta(Consulta), Tokens),
+    !. % Corte verde: la gramática estratificada es no ambigua; evita choicepoints de las cláusulas de respaldo.

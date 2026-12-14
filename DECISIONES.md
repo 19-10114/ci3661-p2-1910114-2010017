@@ -200,5 +200,3 @@ Además, el texto se convierte a minúsculas y se divide en palabras antes de ap
 Se realizaron pruebas con consultas simples y compuestas, negaciones, precedencia de operadores, espacios adicionales, mayúsculas y palabras con tilde.
 
 También se comprobó el rechazo de consultas con estructuras no reconocidas y características inexistentes.
-
----s
